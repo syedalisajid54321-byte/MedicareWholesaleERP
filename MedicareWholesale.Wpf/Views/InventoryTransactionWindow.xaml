@@ -1,0 +1,221 @@
+<Window x:Class="MedicareWholesale.Wpf.Views.InventoryTransactionWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Post Inventory Transaction | MEDICARE ERP"
+        Height="820" Width="1240"
+        MinHeight="700" MinWidth="1080"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0F1D33" Padding="24,16">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#1677D2" CornerRadius="8" Width="40" Height="40">
+                        <TextBlock Text="＋" Foreground="White" FontSize="20" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0">
+                        <TextBlock Text="Inventory Posting" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="One atomic engine. Immutable history. Company-scoped references."
+                                   Foreground="#93B4D6" FontSize="11" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="REFRESH" Style="{StaticResource HeaderButton}" Height="36"
+                            Command="{Binding RefreshCommand}"/>
+                    <Border Background="#183152" CornerRadius="7" Padding="12,7" Margin="12,0,0,0">
+                        <TextBlock Text="{Binding CompanyName}" Foreground="#E0F2FE" FontWeight="SemiBold" FontSize="12"/>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="24,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0" Style="{StaticResource Card}" Padding="18">
+                <StackPanel>
+                    <TextBlock Text="Transaction" FontSize="15" FontWeight="Bold" Foreground="#162A45"/>
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="220"/>
+                            <ColumnDefinition Width="24"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Transaction type *" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource ComboInput}"
+                                      ItemsSource="{Binding TransactionTypes}"
+                                      SelectedItem="{Binding SelectedType}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Reference" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Style="{StaticResource InputBox}"
+                                     Text="{Binding ReferenceText, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <StackPanel Margin="0,4,0,0"
+                                Visibility="{Binding IsReversal, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Original posted transaction *" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox Style="{StaticResource ComboInput}"
+                                  ItemsSource="{Binding Reversals}"
+                                  SelectedItem="{Binding SelectedReversal}"
+                                  DisplayMemberPath="TransactionNumber"/>
+                        <TextBlock Text="Reversal lines are loaded from the original document. The original is never edited."
+                                   Foreground="#64748B" FontSize="11"/>
+                    </StackPanel>
+
+                    <TextBlock Text="Reason * (required for adjustments and reversals)"
+                               Style="{StaticResource FieldLabel}" Margin="0,8,0,0"/>
+                    <TextBox Style="{StaticResource MultilineInput}" Height="62" AcceptsReturn="True"
+                             TextWrapping="Wrap" Text="{Binding ReasonText, UpdateSourceTrigger=PropertyChanged}"/>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource Card}" Padding="18" Margin="0,14,0,14"
+                    IsEnabled="{Binding IsDraftEditable}">
+                <StackPanel>
+                    <TextBlock Text="Draft Lines" FontSize="15" FontWeight="Bold" Foreground="#162A45"/>
+                    <Grid Margin="0,12,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.3*"/>
+                            <ColumnDefinition Width="1.6*"/>
+                            <ColumnDefinition Width="0.8*"/>
+                            <ColumnDefinition Width="0.8*"/>
+                            <ColumnDefinition Width="1.1*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Source warehouse *" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource ComboInput}" Height="36" Margin="0"
+                                      ItemsSource="{Binding Warehouses}"
+                                      SelectedItem="{Binding NewWarehouse}"
+                                      DisplayMemberPath="Name"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Text="Batch *" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource ComboInput}" Height="36" Margin="0"
+                                      ItemsSource="{Binding Batches}"
+                                      SelectedItem="{Binding NewBatch}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding MedicineName}" FontSize="12"/>
+                                            <TextBlock Text="  •  " Foreground="#94A3B8" FontSize="12"/>
+                                            <TextBlock Text="{Binding BatchNumber}" FontSize="12" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Margin="0,0,10,0"
+                                    Visibility="{Binding ShowDirectionSelector, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="Direction" Style="{StaticResource FieldLabel}"/>
+                            <ComboBox Style="{StaticResource ComboInput}" Height="36" Margin="0"
+                                      ItemsSource="{Binding MovementDirections}"
+                                      SelectedItem="{Binding NewDirection}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="3" Margin="0,0,10,0">
+                            <TextBlock Text="Quantity *" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Style="{StaticResource InputBox}" Height="36" Margin="0"
+                                     Text="{Binding QuantityText, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="4" Margin="0,0,10,0">
+                            <TextBlock Text="Unit cost (optional)" Style="{StaticResource FieldLabel}"/>
+                            <TextBox Style="{StaticResource InputBox}" Height="36" Margin="0"
+                                     Text="{Binding UnitCostText, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="5" Content="ADD LINE" Style="{StaticResource SecondaryButton}"
+                                Height="36" MinWidth="104" Command="{Binding AddLineCommand}"/>
+                    </Grid>
+
+                    <StackPanel Margin="0,8,0,0"
+                                Visibility="{Binding IsTransfer, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Destination warehouse *" Style="{StaticResource FieldLabel}"/>
+                        <ComboBox Style="{StaticResource ComboInput}" Width="320" HorizontalAlignment="Left"
+                                  ItemsSource="{Binding Warehouses}"
+                                  SelectedItem="{Binding NewDestinationWarehouse}"
+                                  DisplayMemberPath="Name"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Padding="18,10" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                        <DockPanel>
+                            <TextBlock Text="Draft movement lines" FontSize="15" FontWeight="Bold"
+                                       Foreground="#162A45" VerticalAlignment="Center"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding LineCount}" Foreground="#475569" FontSize="12"
+                                           VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                <Button Content="CLEAR" Style="{StaticResource SecondaryButton}" Height="32"
+                                        MinWidth="70" Margin="0,0,10,0" Command="{Binding ClearLinesCommand}"/>
+                                <Button Content="POST TRANSACTION" Style="{StaticResource SuccessButton}"
+                                        Height="32" MinWidth="170" Command="{Binding PostCommand}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+
+                    <DataGrid Style="{StaticResource ModuleGrid}"
+                              RowStyle="{StaticResource PlainGridRowStyle}"
+                              ItemsSource="{Binding Lines}"
+                              SelectionMode="Single"
+                              x:Name="DraftLinesGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding WarehouseId}" Width="60"/>
+                            <DataGridTextColumn Header="Source" Binding="{Binding SourceWarehouseName}" Width="1.4*"/>
+                            <DataGridTextColumn Header="Medicine" Binding="{Binding MedicineName}" Width="1.6*"/>
+                            <DataGridTextColumn Header="Batch" Binding="{Binding BatchNumber}" Width="130"/>
+                            <DataGridTextColumn Header="Direction" Binding="{Binding DirectionName}" Width="90"/>
+                            <DataGridTextColumn Header="Destination" Binding="{Binding DestinationWarehouseName}" Width="1.3*"/>
+                            <DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" Width="80"/>
+                            <DataGridTextColumn Header="Unit Cost" Binding="{Binding UnitCost, StringFormat=N2}" Width="100"/>
+                            <DataGridTemplateColumn Header="" Width="70">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="REMOVE" Style="{StaticResource DangerButton}"
+                                                Height="28" MinWidth="64" FontSize="10"
+                                                Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Background="White" BorderBrush="#DCE6F2" BorderThickness="0,1,0,0" Padding="24,10">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusForeground}" FontSize="12"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+    </Grid>
+</Window>

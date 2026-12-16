@@ -1,0 +1,49 @@
+﻿# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# Local databases and backups
+*.mdf
+*.ldf
+*.bak
+*.trn
+*.bacpac
+*.db
+*.sqlite
+
+# Logs and temporary files
+*.log
+[Tt]emp/
+[Tt]mp/
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+secrets.json
+*.pfx
+*.key
+
+# IDE and operating system files
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local review screenshots and generated artifacts
+UI_Review_Screenshots/
+artifacts/
+
+# Local database configuration
+MedicareWholesale.Wpf/Data/DatabaseConnection.cs

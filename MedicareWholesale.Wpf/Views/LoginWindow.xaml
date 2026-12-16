@@ -1,0 +1,71 @@
+﻿<Window x:Class="MedicareWholesale.Wpf.Views.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MEDICARE WHOLESALE ERP - Sign In"
+        Width="980" Height="620" MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B1220" FontFamily="Segoe UI">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="Input" TargetType="TextBox">
+            <Setter Property="Height" Value="44"/><Setter Property="Padding" Value="12,8"/><Setter Property="FontSize" Value="14"/>
+            <Setter Property="Background" Value="#162338"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#2C3F5C"/>
+            <Setter Property="BorderThickness" Value="1"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="PasswordInput" TargetType="PasswordBox">
+            <Setter Property="Height" Value="44"/><Setter Property="Padding" Value="12,8"/><Setter Property="FontSize" Value="14"/>
+            <Setter Property="Background" Value="#162338"/><Setter Property="Foreground" Value="White"/><Setter Property="BorderBrush" Value="#2C3F5C"/>
+            <Setter Property="BorderThickness" Value="1"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*"/>
+            <ColumnDefinition Width="1*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#111E33" Padding="56">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="MEDICARE" FontSize="36" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="WHOLESALE ERP" FontSize="24" FontWeight="SemiBold" Foreground="#4CC2FF" Margin="0,4,0,24"/>
+                <TextBlock Text="Secure Pharmaceutical&#x0a;Wholesale Management" FontSize="24" Foreground="#DCE7F5" LineHeight="34"/>
+                <Border Background="#182A42" CornerRadius="10" Padding="16" Margin="0,28,0,0" BorderBrush="#27405F" BorderThickness="1">
+                    <TextBlock Text="Global sign-in for authorized users. Company access is managed after authentication." Foreground="#B8C9DD" TextWrapping="Wrap"/>
+                </Border>
+                <TextBlock Text="Inventory  |  Sales  |  Purchases  |  Accounting" FontSize="12" Foreground="#8FA3BA" Margin="0,28,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="48">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Welcome Back" FontSize="32" FontWeight="Bold" Foreground="White"/>
+                <TextBlock Text="Sign in to continue" FontSize="14" Foreground="#9CAFC5" Margin="0,8,0,28"/>
+
+                <TextBlock Text="Username" Foreground="#D7E3F2" Margin="0,0,0,8"/>
+                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Input}"/>
+
+                <TextBlock Text="Password" Foreground="#D7E3F2" Margin="0,18,0,8"/>
+                <Grid>
+                    <PasswordBox x:Name="PasswordBox" Style="{StaticResource PasswordInput}" PasswordChanged="PasswordBox_PasswordChanged"/>
+                    <TextBox x:Name="VisiblePasswordBox" Style="{StaticResource Input}" Visibility="Collapsed" TextChanged="VisiblePasswordBox_TextChanged"/>
+                </Grid>
+                <CheckBox Content="Show password" Foreground="#B8C9DD" Margin="0,10,0,0" Checked="ShowPassword_Checked" Unchecked="ShowPassword_Unchecked"/>
+
+                <Border Background="#2A1720" BorderBrush="#7A3142" BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,16,0,0"
+                        Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="#FFB8C4" TextWrapping="Wrap"/>
+                </Border>
+
+                <Button Content="SIGN IN" Command="{Binding SignInCommand}" IsDefault="True" Height="46" Margin="0,22,0,0"
+                        Background="#1E6FB8" Foreground="White" FontSize="16" FontWeight="Bold" BorderThickness="0" Cursor="Hand"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}">
+                    <ProgressBar Width="120" Height="6" IsIndeterminate="True"/>
+                    <TextBlock Text="Signing in..." Foreground="#9CAFC5" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <TextBlock Text="Authorized access only. Activity may be logged." Foreground="#71839A" FontSize="11" Margin="0,28,0,0" TextWrapping="Wrap"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

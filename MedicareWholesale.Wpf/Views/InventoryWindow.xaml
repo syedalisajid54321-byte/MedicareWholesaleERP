@@ -1,0 +1,148 @@
+<Window x:Class="MedicareWholesale.Wpf.Views.InventoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Inventory Dashboard | MEDICARE ERP"
+        Height="780" Width="1280"
+        MinHeight="660" MinWidth="1080"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0F1D33" Padding="24,16">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#1677D2" CornerRadius="8" Width="40" Height="40">
+                        <TextBlock Text="▦" Foreground="White" FontSize="18" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0">
+                        <TextBlock Text="Inventory Control" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Read-only balances. All changes are posted through the transaction ledger."
+                                   Foreground="#93B4D6" FontSize="11" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="MOVEMENT HISTORY" Style="{StaticResource SecondaryButton}"
+                            Height="38" MinWidth="160" Margin="0,0,10,0"
+                            Command="{Binding OpenHistoryCommand}"
+                            Visibility="{Binding CanViewTransactions, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="POST TRANSACTION" Style="{StaticResource PrimaryButton}"
+                            Height="38" MinWidth="170" Command="{Binding OpenPostingCommand}"
+                            Visibility="{Binding CanPostInventory, Converter={StaticResource BoolToVis}}"/>
+                    <Border Background="#183152" CornerRadius="7" Padding="12,7" Margin="12,0,0,0">
+                        <TextBlock Text="{Binding CompanyName}" Foreground="#E0F2FE" FontWeight="SemiBold" FontSize="12"/>
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <WrapPanel Grid.Row="1" Margin="24,18,24,0">
+            <Border Style="{StaticResource Card}" Width="240" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="LOW-STOCK ALERTS" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding LowStockCount}" Foreground="#B45309" FontSize="28" FontWeight="Bold" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Width="240" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="EXPIRY WATCH" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding ExpiryWatchCount}" Foreground="#B91C1C" FontSize="28" FontWeight="Bold" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Width="240" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="OUT OF STOCK" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding OutOfStockCount}" Foreground="#9F1239" FontSize="28" FontWeight="Bold" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Width="240" Padding="16">
+                <StackPanel>
+                    <TextBlock Text="TOTAL AVAILABLE" Foreground="#64748B" FontSize="10" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding TotalAvailable}" Foreground="#1D4ED8" FontSize="28" FontWeight="Bold" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </WrapPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Margin="24,14,24,14" Padding="0">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="18,10" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <TextBlock Text="Stock Monitor" FontSize="15" FontWeight="Bold" Foreground="#162A45"
+                                   VerticalAlignment="Center"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="CLEAR" Style="{StaticResource SecondaryButton}" Height="32"
+                                    MinWidth="70" Margin="8,0,0,0" Command="{Binding ClearFiltersCommand}"/>
+                            <Button Content="SEARCH" Style="{StaticResource SecondaryButton}" Height="32"
+                                    MinWidth="86" Command="{Binding SearchCommand}"/>
+                            <Button Content="REFRESH" Style="{StaticResource HeaderButton}" Height="32"
+                                    MinWidth="86" Margin="8,0,0,0" Command="{Binding RefreshCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="Search" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"
+                                   Margin="18,0,8,0"/>
+                        <TextBox Height="34" Padding="9,6" FontSize="12" VerticalContentAlignment="Center"
+                                 BorderBrush="#C9D7E8" BorderThickness="1" Background="#FBFCFE"
+                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                </Border>
+
+                <Border DockPanel.Dock="Top" Padding="18,8" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <TextBlock Text="Warehouse" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <ComboBox Width="220" Height="32" FontSize="12" Margin="0,0,18,0"
+                                  ItemsSource="{Binding Warehouses}"
+                                  SelectedItem="{Binding SelectedWarehouseFilter}"
+                                  DisplayMemberPath="Name"/>
+                        <TextBlock Text="Alert filter" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <ComboBox Width="180" Height="32" FontSize="12" Margin="0,0,18,0"
+                                  ItemsSource="{Binding StockFilters}"
+                                  SelectedItem="{Binding SelectedStockFilter}"/>
+                        <TextBlock Text="Expiry warning (days)" Foreground="#64748B" FontSize="11"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBox Width="70" Height="32" Padding="8,5" FontSize="12"
+                                 VerticalContentAlignment="Center" BorderBrush="#C9D7E8"
+                                 BorderThickness="1" Background="#FBFCFE"
+                                 Text="{Binding ExpiryWarningDays, UpdateSourceTrigger=PropertyChanged}"/>
+                    </DockPanel>
+                </Border>
+
+                <DataGrid Style="{StaticResource ModuleGrid}"
+                          RowStyle="{StaticResource PlainGridRowStyle}"
+                          ItemsSource="{Binding Stocks}"
+                          SelectedItem="{Binding SelectedStock}"
+                          SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Medicine" Binding="{Binding MedicineName}" Width="2*"/>
+                        <DataGridTextColumn Header="Batch" Binding="{Binding BatchNumber}" Width="130"/>
+                        <DataGridTextColumn Header="Expiry" Binding="{Binding ExpiryDate, StringFormat=yyyy-MM-dd}" Width="110"/>
+                        <DataGridTextColumn Header="Warehouse" Binding="{Binding WarehouseName}" Width="2*"/>
+                        <DataGridTextColumn Header="On Hand" Binding="{Binding Quantity}" Width="90"/>
+                        <DataGridTextColumn Header="Reserved" Binding="{Binding ReservedQuantity}" Width="90"/>
+                        <DataGridTextColumn Header="Available" Binding="{Binding AvailableQuantity}" Width="90"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding StockStatus}" Width="130"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="3" Background="White" BorderBrush="#DCE6F2" BorderThickness="0,1,0,0" Padding="24,10">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusForeground}" FontSize="12"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+    </Grid>
+</Window>

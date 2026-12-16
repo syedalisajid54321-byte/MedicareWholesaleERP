@@ -1,0 +1,44 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <FontFamily x:Key="App.FontFamily">Segoe UI Variable, Segoe UI</FontFamily>
+
+    <SolidColorBrush x:Key="Brush.AppBackground" Color="#0B1220"/>
+    <SolidColorBrush x:Key="Brush.Surface" Color="#142238"/>
+    <SolidColorBrush x:Key="Brush.SurfaceAlt" Color="#101C30"/>
+    <SolidColorBrush x:Key="Brush.SurfaceHover" Color="#1B2E4A"/>
+    <SolidColorBrush x:Key="Brush.Border" Color="#263C5A"/>
+    <SolidColorBrush x:Key="Brush.BorderStrong" Color="#365278"/>
+    <SolidColorBrush x:Key="Brush.GridLine" Color="#223650"/>
+
+    <SolidColorBrush x:Key="Brush.TextPrimary" Color="#EAF2FB"/>
+    <SolidColorBrush x:Key="Brush.TextSecondary" Color="#B8C9DD"/>
+    <SolidColorBrush x:Key="Brush.TextMuted" Color="#8298B3"/>
+    <SolidColorBrush x:Key="Brush.TextOnPrimary" Color="#FFFFFF"/>
+
+    <SolidColorBrush x:Key="Brush.Sidebar" Color="#081324"/>
+    <SolidColorBrush x:Key="Brush.SidebarDeep" Color="#050D1A"/>
+    <SolidColorBrush x:Key="Brush.SidebarElevated" Color="#142745"/>
+    <SolidColorBrush x:Key="Brush.SidebarSelected" Color="#2563EB"/>
+    <SolidColorBrush x:Key="Brush.NavText" Color="#EAF2FB"/>
+    <SolidColorBrush x:Key="Brush.NavMuted" Color="#93B4D6"/>
+
+    <SolidColorBrush x:Key="Brush.Primary" Color="#3B82F6"/>
+    <SolidColorBrush x:Key="Brush.PrimaryHover" Color="#60A5FA"/>
+    <SolidColorBrush x:Key="Brush.PrimaryPressed" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="Brush.PrimarySoft" Color="#173A63"/>
+    <SolidColorBrush x:Key="Brush.Accent" Color="#4CC2FF"/>
+
+    <SolidColorBrush x:Key="Brush.Success" Color="#4ADE80"/>
+    <SolidColorBrush x:Key="Brush.SuccessSoft" Color="#123A2A"/>
+    <SolidColorBrush x:Key="Brush.Warning" Color="#FBBF24"/>
+    <SolidColorBrush x:Key="Brush.WarningSoft" Color="#3A2A10"/>
+    <SolidColorBrush x:Key="Brush.Danger" Color="#F87171"/>
+    <SolidColorBrush x:Key="Brush.DangerSoft" Color="#3A171B"/>
+    <SolidColorBrush x:Key="Brush.Info" Color="#93C5FD"/>
+    <SolidColorBrush x:Key="Brush.InfoSoft" Color="#152E55"/>
+
+    <SolidColorBrush x:Key="Brush.InputBackground" Color="#101C30"/>
+    <SolidColorBrush x:Key="Brush.InputBorder" Color="#365278"/>
+    <SolidColorBrush x:Key="Brush.Shadow" Color="#020617"/>
+</ResourceDictionary>

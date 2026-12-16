@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="MedicareWholesale.Tests/MedicareWholesale.Tests.csproj" />
+  <Project Path="MedicareWholesale.Wpf/MedicareWholesale.Wpf.csproj" />
+</Solution>

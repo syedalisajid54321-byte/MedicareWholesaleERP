@@ -1,0 +1,103 @@
+<Window x:Class="MedicareWholesale.Wpf.Views.MainShellWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="MEDICARE WHOLESALE ERP" Width="1280" Height="800" MinWidth="1000" MinHeight="700"
+        WindowStartupLocation="CenterScreen" Background="#F3F6FB" FontFamily="Segoe UI">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        <Style x:Key="NavButton" TargetType="Button">
+            <Setter Property="Height" Value="42"/><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="14,0"/><Setter Property="Background" Value="#183152"/><Setter Property="Foreground" Value="#EAF2FB"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="FontSize" Value="13"/><Setter Property="Cursor" Value="Hand"/>
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="White"/><Setter Property="CornerRadius" Value="10"/><Setter Property="Padding" Value="18"/>
+            <Setter Property="BorderBrush" Value="#DCE6F2"/><Setter Property="BorderThickness" Value="1"/><Setter Property="Margin" Value="0,0,14,14"/>
+        </Style>
+    </Window.Resources>
+    <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+        <Border Background="#0F1D33" Padding="18">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="MEDICARE" Foreground="White" FontSize="24" FontWeight="Bold"/>
+                    <TextBlock Text="WHOLESALE ERP" Foreground="#63C7FF" FontSize="14" FontWeight="SemiBold" Margin="0,2,0,20"/>
+                    <Button Content="Dashboard" Style="{StaticResource NavButton}" Command="{Binding ShowDashboardCommand}"/>
+                    <Button Content="Wholesaler Profile" Style="{StaticResource NavButton}" Command="{Binding OpenWholesalerProfileCommand}"/>
+                    <Button Content="Companies" Style="{StaticResource NavButton}" Command="{Binding OpenCompaniesCommand}"/>
+                    <Button Content="Medicines" Style="{StaticResource NavButton}" Command="{Binding OpenMedicinesCommand}"/>
+                    <Button Content="Categories" Style="{StaticResource NavButton}" Command="{Binding OpenCategoriesCommand}"/>
+                    <Button Content="Warehouses" Style="{StaticResource NavButton}" Command="{Binding OpenWarehousesCommand}"/>
+                    <Button Content="Batches" Style="{StaticResource NavButton}" Command="{Binding OpenBatchesCommand}"/>
+                    <Button Content="Inventory" Style="{StaticResource NavButton}" Command="{Binding OpenInventoryCommand}"/>
+                    <Button Content="Stock Transactions" Style="{StaticResource NavButton}" Command="{Binding OpenStockPostingCommand}" Visibility="{Binding CanPostInventory, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Transaction History" Style="{StaticResource NavButton}" Command="{Binding OpenTransactionHistoryCommand}" Visibility="{Binding CanViewInventoryHistory, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Users" Style="{StaticResource NavButton}" Command="{Binding OpenUsersCommand}" Visibility="{Binding CanManageUsers, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Settings" Style="{StaticResource NavButton}" Command="{Binding OpenSettingsCommand}"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Background="#183152" CornerRadius="8" Padding="12" Margin="0,10,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Signed in as" Foreground="#9DB3CA" FontSize="11"/>
+                            <TextBlock Text="{Binding DisplayName}" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding RoleSummary}" Foreground="#B9D4EC" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Content="Logout" Height="40" Background="#8F2D3B" Foreground="White" BorderThickness="0" Command="{Binding LogoutCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+            <Border Background="White" BorderBrush="#DCE6F2" BorderThickness="0,0,0,1" Padding="24,16">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left">
+                        <TextBlock Text="Main Application" FontSize="24" FontWeight="Bold" Foreground="#162A45"/>
+                        <TextBlock Text="{Binding StatusMessage}" Foreground="#5E7288" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Active company:" VerticalAlignment="Center" Foreground="#51657D" Margin="0,0,10,0"/>
+                        <ComboBox Width="280" Height="34" ItemsSource="{Binding AuthorizedCompanies}" SelectedItem="{Binding SelectedCompany}" DisplayMemberPath="CompanyName"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer Grid.Row="1" Padding="24" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <WrapPanel>
+                        <Border Style="{StaticResource Card}" Width="280">
+                            <StackPanel>
+                                <TextBlock Text="Active Company" Foreground="#6B7D91" />
+                                <TextBlock Text="{Binding SelectedCompany.CompanyName}" FontSize="20" FontWeight="SemiBold" Foreground="#162A45" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Width="280">
+                            <StackPanel>
+                                <TextBlock Text="Authorized Companies" Foreground="#6B7D91" />
+                                <TextBlock Text="{Binding AuthorizedCompanies.Count}" FontSize="20" FontWeight="SemiBold" Foreground="#162A45" Margin="0,8,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Width="280">
+                            <StackPanel>
+                                <TextBlock Text="User Role" Foreground="#6B7D91" />
+                                <TextBlock Text="{Binding RoleSummary}" FontSize="16" FontWeight="SemiBold" Foreground="#162A45" Margin="0,8,0,0" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Border>
+                    </WrapPanel>
+
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Getting started" FontSize="18" FontWeight="SemiBold" Foreground="#162A45"/>
+                            <TextBlock Text="Use the navigation to manage the wholesaler profile, companies, medicines, categories, warehouses, batches, and stock. Every inventory screen is scoped to the active company." 
+                                       Foreground="#5E7288" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                            <TextBlock Text="{Binding AccessNote}" Foreground="#2E5E8A" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</Window>
+

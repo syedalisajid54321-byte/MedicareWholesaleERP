@@ -1,0 +1,103 @@
+<Window x:Class="MedicareWholesale.Wpf.Views.InventoryHistoryWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Inventory Movement History | MEDICARE ERP"
+        Height="800" Width="1280"
+        MinHeight="680" MinWidth="1080"
+        WindowStartupLocation="CenterOwner"
+        Background="#F1F5F9"
+        FontFamily="Segoe UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="#0F1D33" Padding="24,16">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="#1677D2" CornerRadius="8" Width="40" Height="40">
+                        <TextBlock Text="≡" Foreground="White" FontSize="20" FontWeight="Bold"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="12,0,0,0">
+                        <TextBlock Text="Movement History" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Immutable posted transactions and audited movement lines."
+                                   Foreground="#93B4D6" FontSize="11" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <Border DockPanel.Dock="Right" Background="#183152" CornerRadius="7" Padding="12,7">
+                    <TextBlock Text="{Binding CompanyName}" Foreground="#E0F2FE" FontWeight="SemiBold" FontSize="12"/>
+                </Border>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Card}" Margin="24,20" Padding="0">
+            <DockPanel>
+                <Border DockPanel.Dock="Top" Padding="18,10" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+                    <DockPanel>
+                        <TextBlock Text="Filters" FontSize="15" FontWeight="Bold" Foreground="#162A45"
+                                   VerticalAlignment="Center"/>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox Content="Posted report only" FontSize="11" Foreground="#475569"
+                                      VerticalAlignment="Center" Margin="0,0,16,0"
+                                      IsChecked="{Binding ReportMode}" IsEnabled="{Binding CanViewReports}"/>
+                            <Button Content="CLEAR" Style="{StaticResource SecondaryButton}" Height="32"
+                                    MinWidth="70" Margin="0,0,8,0" Command="{Binding ClearFiltersCommand}"/>
+                            <Button Content="SEARCH" Style="{StaticResource SecondaryButton}" Height="32"
+                                    MinWidth="86" Margin="0,0,8,0" Command="{Binding SearchCommand}"/>
+                            <Button Content="VIEW DETAIL" Style="{StaticResource PrimaryButton}" Height="32"
+                                    MinWidth="130" Command="{Binding ViewDetailCommand}"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Number" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"
+                                   Margin="18,0,8,0"/>
+                        <TextBox Width="230" Height="32" Padding="9,5" FontSize="12"
+                                 VerticalContentAlignment="Center" BorderBrush="#C9D7E8"
+                                 BorderThickness="1" Background="#FBFCFE"
+                                 Text="{Binding NumberText, UpdateSourceTrigger=PropertyChanged}"/>
+                        <TextBlock Text="Type" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"
+                                   Margin="14,0,8,0"/>
+                        <ComboBox Width="170" Height="32" FontSize="12"
+                                  ItemsSource="{Binding TransactionTypes}"
+                                  SelectedItem="{Binding SelectedType}"/>
+                        <TextBlock Text="From" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"
+                                   Margin="14,0,8,0"/>
+                        <DatePicker Width="150" Height="32" FontSize="12"
+                                    SelectedDate="{Binding FromDate}"/>
+                        <TextBlock Text="To" Foreground="#64748B" FontSize="11" VerticalAlignment="Center"
+                                   Margin="14,0,8,0"/>
+                        <DatePicker Width="150" Height="32" FontSize="12"
+                                    SelectedDate="{Binding ToDate}"/>
+                    </DockPanel>
+                </Border>
+
+                <DataGrid Style="{StaticResource ModuleGrid}"
+                          RowStyle="{StaticResource PlainGridRowStyle}"
+                          ItemsSource="{Binding Transactions}"
+                          SelectedItem="{Binding SelectedTransaction}"
+                          SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Number" Binding="{Binding TransactionNumber}" Width="1.5*"/>
+                        <DataGridTextColumn Header="Date (UTC)" Binding="{Binding TransactionDateUtc, StringFormat=yyyy-MM-dd HH:mm}" Width="150"/>
+                        <DataGridTextColumn Header="Type" Binding="{Binding TypeName}" Width="130"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding StatusName}" Width="100"/>
+                        <DataGridTextColumn Header="Warehouse" Binding="{Binding WarehouseNames}" Width="1.4*"/>
+                        <DataGridTextColumn Header="Medicine" Binding="{Binding MedicineNames}" Width="1.6*"/>
+                        <DataGridTextColumn Header="Reference" Binding="{Binding Reference}" Width="1.1*"/>
+                        <DataGridTextColumn Header="Posted By" Binding="{Binding PostedByUsername}" Width="120"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Background="White" BorderBrush="#DCE6F2" BorderThickness="0,1,0,0" Padding="24,10">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{Binding StatusForeground}" FontSize="12"
+                       TextTrimming="CharacterEllipsis"/>
+        </Border>
+    </Grid>
+</Window>
