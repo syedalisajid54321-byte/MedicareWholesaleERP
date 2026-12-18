@@ -35,6 +35,20 @@ namespace MedicareWholesale.Wpf.Data
         public DbSet<InventoryTransactionCounter> InventoryTransactionCounters { get; set; }
         public DbSet<WholesalerProfile> WholesalerProfiles { get; set; }
 
+        // Phase 8: suppliers are company-scoped; customers are one global account shared across companies.
+        public DbSet<Supplier> Suppliers { get; set; }
+        public DbSet<SupplierAuditLog> SupplierAuditLogs { get; set; }
+        public DbSet<Customer> Customers { get; set; }
+        public DbSet<CustomerAuditLog> CustomerAuditLogs { get; set; }
+
+        // Phase 9: purchasing and goods receiving. All documents are company-scoped.
+        public DbSet<PurchaseOrder> PurchaseOrders { get; set; }
+        public DbSet<PurchaseOrderLine> PurchaseOrderLines { get; set; }
+        public DbSet<GoodsReceipt> GoodsReceipts { get; set; }
+        public DbSet<GoodsReceiptLine> GoodsReceiptLines { get; set; }
+        public DbSet<PurchaseDocumentCounter> PurchaseDocumentCounters { get; set; }
+        public DbSet<PurchaseAuditLog> PurchaseAuditLogs { get; set; }
+
         // Phase 4B: authentication / authorization
         public DbSet<User> Users { get; set; }
         public DbSet<Role> Roles { get; set; }

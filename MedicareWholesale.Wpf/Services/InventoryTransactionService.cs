@@ -237,61 +237,8 @@ WHERE CompanyId = @CompanyId AND DateKey = @DateKey;";
 
                 try
                 {
-                    DateTime postedAt = DateTime.UtcNow;
-                    DateTime transactionDate = request.TransactionDateUtc?.ToUniversalTime() ?? postedAt;
-                    string number = relational
-                        ? await _allocator.AllocateAsync(db, companyId, transactionDate, cancellationToken)
-                        : await _allocator.AllocateAsync(db, companyId, transactionDate, cancellationToken);
-
-                    int? userId = _access.CurrentUserId;
-                    var header = new InventoryTransaction
-                    {
-                        CompanyId = companyId,
-                        TransactionNumber = number,
-                        TransactionType = request.TransactionType,
-                        Status = InventoryTransactionStatus.Posted,
-                        TransactionDateUtc = transactionDate,
-                        Reference = TextRules.Clean(request.Reference),
-                        Reason = TextRules.Clean(request.Reason),
-                        CreatedByUserId = userId,
-                        CreatedAtUtc = postedAt,
-                        PostedByUserId = userId,
-                        PostedAtUtc = postedAt
-                    };
-
-                    db.InventoryTransactions.Add(header);
-
-                    int lineNumber = 1;
-                    if (request.TransactionType == InventoryTransactionType.Reversal)
-                    {
-                        lineNumber = await PostReversalAsync(
-                            db, companyId, request, header, lineNumber, cancellationToken);
-                    }
-                    else
-                    {
-                        foreach (InventoryPostingLineRequest line in request.Lines)
-                        {
-                            if (request.TransactionType == InventoryTransactionType.Transfer)
-                            {
-                                lineNumber = await PostTransferLineAsync(
-                                    db, companyId, header, line, lineNumber, cancellationToken);
-                            }
-                            else
-                            {
-                                lineNumber = await PostSingleLineAsync(
-                                    db,
-                                    companyId,
-                                    header,
-                                    line,
-                                    ResolveDirection(request.TransactionType, line.Direction),
-                                    lineNumber,
-                                    isOpening: request.TransactionType == InventoryTransactionType.OpeningStock,
-                                    cancellationToken);
-                            }
-                        }
-                    }
-
-                    await db.SaveChangesAsync(cancellationToken);
+                    InventoryPostingResult posted = await PostInCurrentTransactionAsync(
+                        db, companyId, request, cancellationToken);
 
                     if (transaction is not null)
                     {
@@ -299,13 +246,8 @@ WHERE CompanyId = @CompanyId AND DateKey = @DateKey;";
                     }
 
                     return ServiceResult<InventoryPostingResult>.Ok(
-                        $"{Describe(request.TransactionType)} posted as {number}.",
-                        new InventoryPostingResult
-                        {
-                            TransactionId = header.Id,
-                            TransactionNumber = number,
-                            LineCount = lineNumber - 1
-                        });
+                        $"{Describe(request.TransactionType)} posted as {posted.TransactionNumber}.",
+                        posted);
                 }
                 catch (PostingException ex)
                 {
@@ -341,6 +283,81 @@ WHERE CompanyId = @CompanyId AND DateKey = @DateKey;";
             }
 
             return ServiceResult<InventoryPostingResult>.Fail(DatabaseSaveMessage);
+        }
+
+        /// <summary>
+        /// Posts the inventory document using an already-open context/transaction. This is an
+        /// additive boundary for Phase 9 receipts: the caller owns the transaction, so an
+        /// inventory failure rolls back the purchase document and supplier balance together.
+        /// Permission and company access are checked by the caller before this method runs.
+        /// </summary>
+        internal async Task<InventoryPostingResult> PostInCurrentTransactionAsync(
+            AppDbContext db,
+            int companyId,
+            InventoryPostingRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            DateTime postedAt = DateTime.UtcNow;
+            DateTime transactionDate = request.TransactionDateUtc?.ToUniversalTime() ?? postedAt;
+            string number = await _allocator.AllocateAsync(db, companyId, transactionDate, cancellationToken);
+
+            int? userId = _access.CurrentUserId;
+            var header = new InventoryTransaction
+            {
+                CompanyId = companyId,
+                TransactionNumber = number,
+                TransactionType = request.TransactionType,
+                Status = InventoryTransactionStatus.Posted,
+                TransactionDateUtc = transactionDate,
+                Reference = TextRules.Clean(request.Reference),
+                Reason = TextRules.Clean(request.Reason),
+                CreatedByUserId = userId,
+                CreatedAtUtc = postedAt,
+                PostedByUserId = userId,
+                PostedAtUtc = postedAt
+            };
+
+            db.InventoryTransactions.Add(header);
+
+            int lineNumber = 1;
+            if (request.TransactionType == InventoryTransactionType.Reversal)
+            {
+                lineNumber = await PostReversalAsync(
+                    db, companyId, request, header, lineNumber, cancellationToken);
+            }
+            else
+            {
+                foreach (InventoryPostingLineRequest line in request.Lines)
+                {
+                    if (request.TransactionType == InventoryTransactionType.Transfer)
+                    {
+                        lineNumber = await PostTransferLineAsync(
+                            db, companyId, header, line, lineNumber, cancellationToken);
+                    }
+                    else
+                    {
+                        lineNumber = await PostSingleLineAsync(
+                            db,
+                            companyId,
+                            header,
+                            line,
+                            ResolveDirection(request.TransactionType, line.Direction),
+                            lineNumber,
+                            isOpening: request.TransactionType == InventoryTransactionType.OpeningStock,
+                            unitCostOverride: null,
+                            cancellationToken);
+                    }
+                }
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+
+            return new InventoryPostingResult
+            {
+                TransactionId = header.Id,
+                TransactionNumber = number,
+                LineCount = lineNumber - 1
+            };
         }
 
         public async Task<List<InventoryTransaction>> GetTransactionsAsync(
@@ -1130,7 +1147,7 @@ WHERE CompanyId = @CompanyId AND DateKey = @DateKey;";
             _ => "Inventory transaction"
         };
 
-        private sealed class PostingException : Exception
+        internal sealed class PostingException : Exception
         {
             public PostingException(string message)
                 : base(message)

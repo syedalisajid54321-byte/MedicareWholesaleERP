@@ -27,6 +27,17 @@ namespace MedicareWholesale.Wpf.Services
         public static InventoryTransactionService InventoryTransactionService { get; } =
             new(PermissionService, CompanyAccessService, InventoryTransactionNumberAllocator);
 
+        // Phase 8
+        public static SupplierService SupplierService { get; } = new(PermissionService, CompanyAccessService);
+        public static CustomerService CustomerService { get; } = new(PermissionService, CompanyAccessService);
+
+        // Phase 9. No shell/window wiring is added so the existing UI remains unchanged.
+        public static IPurchaseNumberAllocator PurchaseNumberAllocator { get; } = new SqlPurchaseNumberAllocator();
+        public static PurchaseOrderService PurchaseOrderService { get; } =
+            new(PermissionService, CompanyAccessService, PurchaseNumberAllocator);
+        public static GoodsReceiptService GoodsReceiptService { get; } =
+            new(PermissionService, CompanyAccessService, InventoryTransactionService, PurchaseNumberAllocator);
+
         public static LoginWindow CreateLoginWindow() => new(new LoginViewModel(AuthenticationService));
         public static FirstRunAdminSetupWindow CreateFirstRunAdminSetupWindow() => new(new FirstRunAdminSetupViewModel(AdminBootstrapService));
         public static MainShellWindow CreateMainShellWindow() => new(new MainShellViewModel(CurrentUserContext, AuthenticationService, PermissionService));
@@ -44,6 +55,12 @@ namespace MedicareWholesale.Wpf.Services
 
         public static BatchWindow CreateBatchWindow() => new(
             new BatchViewModel(BatchService, MedicineService, CurrentUserContext, PermissionService));
+
+        public static SupplierWindow CreateSupplierWindow() => new(
+            new SupplierViewModel(SupplierService, CurrentUserContext, PermissionService));
+
+        public static CustomerWindow CreateCustomerWindow() => new(
+            new CustomerViewModel(CustomerService, CurrentUserContext, PermissionService));
 
         public static InventoryWindow CreateInventoryWindow() => new(
             new InventoryViewModel(

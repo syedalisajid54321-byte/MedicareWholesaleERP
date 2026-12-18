@@ -43,7 +43,19 @@ namespace MedicareWholesale.Wpf.Data.Configurations
                 P(24, "inventory.transactions.post", "Post Inventory Transactions"),
                 P(25, "inventory.transactions.adjust", "Adjust Inventory Stock"),
                 P(26, "inventory.transactions.reverse", "Reverse Inventory Transactions"),
-                P(27, "inventory.reports.view", "View Inventory Reports")
+                P(27, "inventory.reports.view", "View Inventory Reports"),
+                // Phase 8. IDs 13/14 already exist: customers.view / customers.create.
+                P(28, "suppliers.view", "View Suppliers"),
+                P(29, "suppliers.create", "Create Suppliers"),
+                P(30, "suppliers.edit", "Edit Suppliers"),
+                P(31, "suppliers.deactivate", "Activate / Deactivate Suppliers"),
+                P(32, "customers.edit", "Edit Customers"),
+                P(33, "customers.deactivate", "Activate / Deactivate Customers"),
+                // Phase 9. IDs 11/12 already exist: purchases.view / purchases.create.
+                P(34, "purchases.edit", "Edit Purchase Orders"),
+                P(35, "purchases.approve", "Approve Purchase Orders"),
+                P(36, "purchases.cancel", "Cancel Purchase Orders"),
+                P(37, "purchases.receive", "Receive Goods")
             );
         }
 

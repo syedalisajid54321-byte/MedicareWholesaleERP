@@ -26,6 +26,8 @@
                     <Button Content="Dashboard" Style="{StaticResource NavButton}" Command="{Binding ShowDashboardCommand}"/>
                     <Button Content="Wholesaler Profile" Style="{StaticResource NavButton}" Command="{Binding OpenWholesalerProfileCommand}"/>
                     <Button Content="Companies" Style="{StaticResource NavButton}" Command="{Binding OpenCompaniesCommand}"/>
+                    <Button Content="Suppliers" Style="{StaticResource NavButton}" Command="{Binding OpenSuppliersCommand}" Visibility="{Binding CanManageSuppliers, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Customers" Style="{StaticResource NavButton}" Command="{Binding OpenCustomersCommand}" Visibility="{Binding CanManageCustomers, Converter={StaticResource BoolToVis}}"/>
                     <Button Content="Medicines" Style="{StaticResource NavButton}" Command="{Binding OpenMedicinesCommand}"/>
                     <Button Content="Categories" Style="{StaticResource NavButton}" Command="{Binding OpenCategoriesCommand}"/>
                     <Button Content="Warehouses" Style="{StaticResource NavButton}" Command="{Binding OpenWarehousesCommand}"/>

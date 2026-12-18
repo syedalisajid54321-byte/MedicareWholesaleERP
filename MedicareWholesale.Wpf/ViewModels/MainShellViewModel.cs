@@ -26,6 +26,8 @@ namespace MedicareWholesale.Wpf.ViewModels
 
             OpenWholesalerProfileCommand = new RelayCommand(_ => OpenWholesalerProfile(), _ => _permissionService.Can("settings.manage") || _userContext.CurrentUser?.IsGlobalAdmin == true);
             OpenCompaniesCommand = new RelayCommand(_ => OpenCompanies(), _ => _permissionService.Can("companies.view"));
+            OpenSuppliersCommand = new RelayCommand(_ => OpenSuppliers(), _ => CanManageSuppliers);
+            OpenCustomersCommand = new RelayCommand(_ => OpenCustomers(), _ => CanManageCustomers);
             OpenMedicinesCommand = new RelayCommand(_ => OpenMedicines(), _ => _permissionService.Can("medicines.view"));
             OpenCategoriesCommand = new RelayCommand(_ => OpenCategories(), _ => _permissionService.Can("medicines.view"));
             OpenWarehousesCommand = new RelayCommand(_ => OpenWarehouses(), _ => _permissionService.Can("inventory.view"));
@@ -46,6 +48,8 @@ namespace MedicareWholesale.Wpf.ViewModels
         public string DisplayName => _userContext.CurrentUser?.DisplayName ?? "";
         public string RoleSummary => _userContext.CurrentUser is null ? "" : string.Join(", ", _userContext.CurrentUser.Roles);
         public bool CanManageUsers => _permissionService.Can("users.view");
+        public bool CanManageSuppliers => _permissionService.Can("suppliers.view");
+        public bool CanManageCustomers => _permissionService.Can("customers.view");
 
         public bool CanPostInventory =>
             _permissionService.Can("inventory.transactions.post") ||
@@ -99,6 +103,8 @@ namespace MedicareWholesale.Wpf.ViewModels
 
         public RelayCommand OpenWholesalerProfileCommand { get; }
         public RelayCommand OpenCompaniesCommand { get; }
+        public RelayCommand OpenSuppliersCommand { get; }
+        public RelayCommand OpenCustomersCommand { get; }
         public RelayCommand OpenMedicinesCommand { get; }
         public RelayCommand OpenCategoriesCommand { get; }
         public RelayCommand OpenWarehousesCommand { get; }
@@ -122,6 +128,20 @@ namespace MedicareWholesale.Wpf.ViewModels
         {
             if (!_permissionService.Can("companies.view")) { Denied(); return; }
             var w = new CompanyWindow { Owner = Application.Current.MainWindow };
+            w.ShowDialog();
+        }
+        private void OpenSuppliers()
+        {
+            if (!CanManageSuppliers) { Denied(); return; }
+            var w = AppServices.CreateSupplierWindow();
+            w.Owner = Application.Current.MainWindow;
+            w.ShowDialog();
+        }
+        private void OpenCustomers()
+        {
+            if (!CanManageCustomers) { Denied(); return; }
+            var w = AppServices.CreateCustomerWindow();
+            w.Owner = Application.Current.MainWindow;
             w.ShowDialog();
         }
         private void OpenMedicines()
@@ -258,9 +278,13 @@ namespace MedicareWholesale.Wpf.ViewModels
             OnPropertyChanged(nameof(DisplayName));
             OnPropertyChanged(nameof(RoleSummary));
             OnPropertyChanged(nameof(CanManageUsers));
+            OnPropertyChanged(nameof(CanManageSuppliers));
+            OnPropertyChanged(nameof(CanManageCustomers));
             OnPropertyChanged(nameof(CanPostInventory));
             OnPropertyChanged(nameof(CanViewInventoryHistory));
             OnPropertyChanged(nameof(AccessNote));
+            OpenSuppliersCommand.RaiseCanExecuteChanged();
+            OpenCustomersCommand.RaiseCanExecuteChanged();
             OpenStockPostingCommand.RaiseCanExecuteChanged();
             OpenTransactionHistoryCommand.RaiseCanExecuteChanged();
         }

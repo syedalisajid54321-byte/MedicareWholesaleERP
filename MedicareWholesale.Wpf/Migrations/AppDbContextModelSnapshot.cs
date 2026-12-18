@@ -320,6 +320,389 @@ namespace MedicareWholesale.Wpf.Migrations
                     b.ToTable("CompanyAuditLogs", "dbo");
                 });
 
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.Customer", b =>
+                {
+                    b.Property<int>("CustomerId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("CustomerId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("CustomerId"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("Address");
+
+                    b.Property<string>("AlternativePhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("AlternativePhone");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("City");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("ContactPerson");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Country");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<decimal>("CreditLimit")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("CreditLimit");
+
+                    b.Property<decimal>("CurrentBalance")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("CurrentBalance");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("Email");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true)
+                        .HasColumnName("IsActive");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("Name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("NormalizedName");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("Notes");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("OpeningBalance");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("Phone");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
+
+                    b.Property<decimal>("TransactionBalance")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("TransactionBalance");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
+
+                    b.HasKey("CustomerId");
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("IX_Customers_Name");
+
+                    b.HasIndex("NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Customers_NormalizedName");
+
+                    b.ToTable("Customers", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_Customers_CreditLimit_NonNegative", "[CreditLimit] >= 0");
+
+                            t.HasCheckConstraint("CK_Customers_CurrentBalance_Consistent", "[CurrentBalance] = [OpeningBalance] + [TransactionBalance]");
+
+                            t.HasCheckConstraint("CK_Customers_Name_NotEmpty", "LEN(LTRIM(RTRIM([Name]))) > 0");
+
+                            t.HasCheckConstraint("CK_Customers_OpeningBalance_NonNegative", "[OpeningBalance] >= 0");
+
+                            t.HasCheckConstraint("CK_Customers_TransactionBalance_NonNegative", "[TransactionBalance] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.CustomerAuditLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("Action");
+
+                    b.Property<int?>("ChangedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("ChangedByUserId");
+
+                    b.Property<string>("ChangedByUsername")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("ChangedByUsername");
+
+                    b.Property<int>("CustomerId")
+                        .HasColumnType("int")
+                        .HasColumnName("CustomerId");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("Details");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("OccurredAtUtc")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_CustomerAuditLogs_CustomerId_OccurredAtUtc");
+
+                    b.ToTable("CustomerAuditLogs", "dbo");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.GoodsReceipt", b =>
+                {
+                    b.Property<long>("GoodsReceiptId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("GoodsReceiptId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("GoodsReceiptId"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("CompanyId");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("CreatedAtUtc")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("CreatedByUserId");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("IdempotencyKey");
+
+                    b.Property<long>("InventoryTransactionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("InventoryTransactionId");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("Notes");
+
+                    b.Property<long>("PurchaseOrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("PurchaseOrderId");
+
+                    b.Property<string>("ReceiptNumber")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("ReceiptNumber");
+
+                    b.Property<DateTime>("ReceivedDateUtc")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ReceivedDateUtc");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("Reference");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("RequestHash");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int")
+                        .HasColumnName("SupplierId");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("TotalAmount");
+
+                    b.Property<int>("WarehouseId")
+                        .HasColumnType("int")
+                        .HasColumnName("WarehouseId");
+
+                    b.HasKey("GoodsReceiptId");
+
+                    b.HasAlternateKey("CompanyId", "GoodsReceiptId")
+                        .HasName("AK_GoodsReceipts_CompanyId_GoodsReceiptId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CompanyId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GoodsReceipts_CompanyId_IdempotencyKey");
+
+                    b.HasIndex("CompanyId", "InventoryTransactionId");
+
+                    b.HasIndex("CompanyId", "PurchaseOrderId")
+                        .HasDatabaseName("IX_GoodsReceipts_Company_Order");
+
+                    b.HasIndex("CompanyId", "ReceiptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GoodsReceipts_CompanyId_ReceiptNumber");
+
+                    b.HasIndex("CompanyId", "SupplierId", "ReceivedDateUtc")
+                        .HasDatabaseName("IX_GoodsReceipts_Company_Supplier_Date");
+
+                    b.HasIndex("CompanyId", "WarehouseId", "ReceivedDateUtc")
+                        .HasDatabaseName("IX_GoodsReceipts_Company_Warehouse_Date");
+
+                    b.ToTable("GoodsReceipts", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_GoodsReceipts_IdempotencyKey_NotEmpty", "LEN(LTRIM(RTRIM([IdempotencyKey]))) > 0");
+
+                            t.HasCheckConstraint("CK_GoodsReceipts_Number_NotEmpty", "LEN(LTRIM(RTRIM([ReceiptNumber]))) > 0");
+
+                            t.HasCheckConstraint("CK_GoodsReceipts_RequestHash_NotEmpty", "LEN(LTRIM(RTRIM([RequestHash]))) > 0");
+
+                            t.HasCheckConstraint("CK_GoodsReceipts_Total_NonNegative", "[TotalAmount] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.GoodsReceiptLine", b =>
+                {
+                    b.Property<long>("GoodsReceiptLineId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("GoodsReceiptLineId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("GoodsReceiptLineId"));
+
+                    b.Property<int>("BatchId")
+                        .HasColumnType("int")
+                        .HasColumnName("BatchId");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("CompanyId");
+
+                    b.Property<decimal>("ExtendedCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("ExtendedCost");
+
+                    b.Property<long>("GoodsReceiptId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("GoodsReceiptId");
+
+                    b.Property<long>("InventoryTransactionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("InventoryTransactionId");
+
+                    b.Property<long>("InventoryTransactionLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("InventoryTransactionLineId");
+
+                    b.Property<int>("MedicineId")
+                        .HasColumnType("int")
+                        .HasColumnName("MedicineId");
+
+                    b.Property<long>("PurchaseOrderLineId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("PurchaseOrderLineId");
+
+                    b.Property<int>("QuantityReceived")
+                        .HasColumnType("int")
+                        .HasColumnName("QuantityReceived");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("UnitCost");
+
+                    b.HasKey("GoodsReceiptLineId");
+
+                    b.HasIndex("CompanyId", "PurchaseOrderLineId")
+                        .HasDatabaseName("IX_GoodsReceiptLines_Company_OrderLine");
+
+                    b.HasIndex("CompanyId", "MedicineId", "BatchId")
+                        .HasDatabaseName("IX_GoodsReceiptLines_Company_Medicine_Batch");
+
+                    b.HasIndex("CompanyId", "GoodsReceiptId", "PurchaseOrderLineId", "BatchId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_GoodsReceiptLines_Receipt_Line_Batch");
+
+                    b.ToTable("GoodsReceiptLines", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_GoodsReceiptLines_ExtendedCost_Consistent", "[ExtendedCost] = [QuantityReceived] * [UnitCost]");
+
+                            t.HasCheckConstraint("CK_GoodsReceiptLines_ExtendedCost_NonNegative", "[ExtendedCost] >= 0");
+
+                            t.HasCheckConstraint("CK_GoodsReceiptLines_Quantity_Positive", "[QuantityReceived] > 0");
+
+                            t.HasCheckConstraint("CK_GoodsReceiptLines_UnitCost_NonNegative", "[UnitCost] >= 0");
+                        });
+                });
+
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.InventoryStock", b =>
                 {
                     b.Property<int>("Id")
@@ -1039,6 +1422,404 @@ namespace MedicareWholesale.Wpf.Migrations
                             Code = "inventory.reports.view",
                             Description = "View Inventory Reports",
                             Name = "View Inventory Reports"
+                        },
+                        new
+                        {
+                            Id = 28,
+                            Code = "suppliers.view",
+                            Description = "View Suppliers",
+                            Name = "View Suppliers"
+                        },
+                        new
+                        {
+                            Id = 29,
+                            Code = "suppliers.create",
+                            Description = "Create Suppliers",
+                            Name = "Create Suppliers"
+                        },
+                        new
+                        {
+                            Id = 30,
+                            Code = "suppliers.edit",
+                            Description = "Edit Suppliers",
+                            Name = "Edit Suppliers"
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Code = "suppliers.deactivate",
+                            Description = "Activate / Deactivate Suppliers",
+                            Name = "Activate / Deactivate Suppliers"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Code = "customers.edit",
+                            Description = "Edit Customers",
+                            Name = "Edit Customers"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Code = "customers.deactivate",
+                            Description = "Activate / Deactivate Customers",
+                            Name = "Activate / Deactivate Customers"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Code = "purchases.edit",
+                            Description = "Edit Purchase Orders",
+                            Name = "Edit Purchase Orders"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            Code = "purchases.approve",
+                            Description = "Approve Purchase Orders",
+                            Name = "Approve Purchase Orders"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            Code = "purchases.cancel",
+                            Description = "Cancel Purchase Orders",
+                            Name = "Cancel Purchase Orders"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            Code = "purchases.receive",
+                            Description = "Receive Goods",
+                            Name = "Receive Goods"
+                        });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseAuditLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)")
+                        .HasColumnName("Action");
+
+                    b.Property<int?>("ChangedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("ChangedByUserId");
+
+                    b.Property<string>("ChangedByUsername")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("ChangedByUsername");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("CompanyId");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("Details");
+
+                    b.Property<long?>("GoodsReceiptId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("GoodsReceiptId");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("OccurredAtUtc")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<long?>("PurchaseOrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("PurchaseOrderId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ChangedByUserId");
+
+                    b.HasIndex("CompanyId", "GoodsReceiptId");
+
+                    b.HasIndex("CompanyId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_PurchaseAuditLogs_Company_Date");
+
+                    b.HasIndex("CompanyId", "PurchaseOrderId");
+
+                    b.HasIndex("GoodsReceiptId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_PurchaseAuditLogs_Receipt_Date");
+
+                    b.HasIndex("PurchaseOrderId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_PurchaseAuditLogs_Order_Date");
+
+                    b.ToTable("PurchaseAuditLogs", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseAuditLogs_Action_NotEmpty", "LEN(LTRIM(RTRIM([Action]))) > 0");
+
+                            t.HasCheckConstraint("CK_PurchaseAuditLogs_Details_NotEmpty", "LEN(LTRIM(RTRIM([Details]))) > 0");
+
+                            t.HasCheckConstraint("CK_PurchaseAuditLogs_Document_Required", "[PurchaseOrderId] IS NOT NULL OR [GoodsReceiptId] IS NOT NULL");
+
+                            t.HasCheckConstraint("CK_PurchaseAuditLogs_User_NotEmpty", "LEN(LTRIM(RTRIM([ChangedByUsername]))) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseDocumentCounter", b =>
+                {
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("CompanyId");
+
+                    b.Property<int>("DocumentType")
+                        .HasColumnType("int")
+                        .HasColumnName("DocumentType");
+
+                    b.Property<string>("DateKey")
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)")
+                        .HasColumnName("DateKey");
+
+                    b.Property<int>("NextValue")
+                        .HasColumnType("int")
+                        .HasColumnName("NextValue");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
+
+                    b.HasKey("CompanyId", "DocumentType", "DateKey");
+
+                    b.ToTable("PurchaseDocumentCounters", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseDocumentCounters_DateKey_NotEmpty", "LEN(LTRIM(RTRIM([DateKey]))) = 8");
+
+                            t.HasCheckConstraint("CK_PurchaseDocumentCounters_NextValue_Positive", "[NextValue] > 0");
+
+                            t.HasCheckConstraint("CK_PurchaseDocumentCounters_Type_Range", "[DocumentType] BETWEEN 0 AND 1");
+                        });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseOrder", b =>
+                {
+                    b.Property<long>("PurchaseOrderId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("PurchaseOrderId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("PurchaseOrderId"));
+
+                    b.Property<DateTime?>("ApprovedAtUtc")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("ApprovedAtUtc");
+
+                    b.Property<int?>("ApprovedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("ApprovedByUserId");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("CancellationReason");
+
+                    b.Property<DateTime?>("CancelledAtUtc")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("CancelledAtUtc");
+
+                    b.Property<int?>("CancelledByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("CancelledByUserId");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("CompanyId");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("CreatedAtUtc")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("CreatedByUserId");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("Notes");
+
+                    b.Property<DateTime>("OrderDateUtc")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("OrderDateUtc");
+
+                    b.Property<string>("OrderNumber")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("OrderNumber");
+
+                    b.Property<decimal>("ReceivedAmount")
+                        .ValueGeneratedOnAdd()
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("ReceivedAmount");
+
+                    b.Property<string>("Reference")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("Reference");
+
+                    b.Property<DateTime?>("RequiredDateUtc")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("RequiredDateUtc");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int")
+                        .HasColumnName("Status");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int")
+                        .HasColumnName("SupplierId");
+
+                    b.Property<decimal>("TotalAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("TotalAmount");
+
+                    b.HasKey("PurchaseOrderId");
+
+                    b.HasAlternateKey("CompanyId", "PurchaseOrderId")
+                        .HasName("AK_PurchaseOrders_CompanyId_PurchaseOrderId");
+
+                    b.HasIndex("ApprovedByUserId");
+
+                    b.HasIndex("CancelledByUserId");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("CompanyId", "OrderNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PurchaseOrders_CompanyId_OrderNumber");
+
+                    b.HasIndex("CompanyId", "Status", "OrderDateUtc")
+                        .HasDatabaseName("IX_PurchaseOrders_Company_Status_Date");
+
+                    b.HasIndex("CompanyId", "SupplierId", "Status")
+                        .HasDatabaseName("IX_PurchaseOrders_Company_Supplier_Status");
+
+                    b.ToTable("PurchaseOrders", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseOrders_Approval_Audit", "[Status] IN (0, 4) OR ([ApprovedByUserId] IS NOT NULL AND [ApprovedAtUtc] IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_PurchaseOrders_Cancel_Audit", "[Status] <> 4 OR ([CancelledByUserId] IS NOT NULL AND [CancelledAtUtc] IS NOT NULL AND LEN(LTRIM(RTRIM([CancellationReason]))) > 0)");
+
+                            t.HasCheckConstraint("CK_PurchaseOrders_Number_NotEmpty", "LEN(LTRIM(RTRIM([OrderNumber]))) > 0");
+
+                            t.HasCheckConstraint("CK_PurchaseOrders_Received_NonNegative", "[ReceivedAmount] >= 0");
+
+                            t.HasCheckConstraint("CK_PurchaseOrders_Received_NotAboveTotal", "[ReceivedAmount] <= [TotalAmount]");
+
+                            t.HasCheckConstraint("CK_PurchaseOrders_Status_Range", "[Status] BETWEEN 0 AND 4");
+
+                            t.HasCheckConstraint("CK_PurchaseOrders_Total_NonNegative", "[TotalAmount] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseOrderLine", b =>
+                {
+                    b.Property<long>("PurchaseOrderLineId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("PurchaseOrderLineId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("PurchaseOrderLineId"));
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("CompanyId");
+
+                    b.Property<int>("LineNumber")
+                        .HasColumnType("int")
+                        .HasColumnName("LineNumber");
+
+                    b.Property<decimal>("LineTotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("LineTotal");
+
+                    b.Property<int>("MedicineId")
+                        .HasColumnType("int")
+                        .HasColumnName("MedicineId");
+
+                    b.Property<long>("PurchaseOrderId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("PurchaseOrderId");
+
+                    b.Property<int>("QuantityOrdered")
+                        .HasColumnType("int")
+                        .HasColumnName("QuantityOrdered");
+
+                    b.Property<int>("QuantityReceived")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(0)
+                        .HasColumnName("QuantityReceived");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
+
+                    b.Property<decimal>("UnitCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)")
+                        .HasColumnName("UnitCost");
+
+                    b.HasKey("PurchaseOrderLineId");
+
+                    b.HasAlternateKey("CompanyId", "PurchaseOrderLineId")
+                        .HasName("AK_PurchaseOrderLines_CompanyId_PurchaseOrderLineId");
+
+                    b.HasIndex("CompanyId", "MedicineId")
+                        .HasDatabaseName("IX_PurchaseOrderLines_Company_Medicine");
+
+                    b.HasIndex("CompanyId", "PurchaseOrderId", "LineNumber")
+                        .IsUnique()
+                        .HasDatabaseName("UX_PurchaseOrderLines_Order_LineNumber");
+
+                    b.ToTable("PurchaseOrderLines", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_PurchaseOrderLines_LineTotal_Consistent", "[LineTotal] = [QuantityOrdered] * [UnitCost]");
+
+                            t.HasCheckConstraint("CK_PurchaseOrderLines_QuantityOrdered_Positive", "[QuantityOrdered] > 0");
+
+                            t.HasCheckConstraint("CK_PurchaseOrderLines_QuantityReceived_NonNegative", "[QuantityReceived] >= 0");
+
+                            t.HasCheckConstraint("CK_PurchaseOrderLines_Received_NotAboveOrdered", "[QuantityReceived] <= [QuantityOrdered]");
+
+                            t.HasCheckConstraint("CK_PurchaseOrderLines_UnitCost_NonNegative", "[UnitCost] >= 0");
                         });
                 });
 
@@ -1281,6 +2062,56 @@ namespace MedicareWholesale.Wpf.Migrations
                         },
                         new
                         {
+                            RoleId = 2,
+                            PermissionId = 28
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 29
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 30
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 31
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 32
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 33
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 34
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 35
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 36
+                        },
+                        new
+                        {
+                            RoleId = 2,
+                            PermissionId = 37
+                        },
+                        new
+                        {
                             RoleId = 3,
                             PermissionId = 1
                         },
@@ -1328,6 +2159,11 @@ namespace MedicareWholesale.Wpf.Migrations
                         {
                             RoleId = 3,
                             PermissionId = 23
+                        },
+                        new
+                        {
+                            RoleId = 3,
+                            PermissionId = 32
                         },
                         new
                         {
@@ -1388,7 +2224,214 @@ namespace MedicareWholesale.Wpf.Migrations
                         {
                             RoleId = 4,
                             PermissionId = 27
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            PermissionId = 28
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            PermissionId = 29
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            PermissionId = 30
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            PermissionId = 31
+                        },
+                        new
+                        {
+                            RoleId = 4,
+                            PermissionId = 37
                         });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.Supplier", b =>
+                {
+                    b.Property<int>("SupplierId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("SupplierId");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SupplierId"));
+
+                    b.Property<string>("Address")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)")
+                        .HasColumnName("Address");
+
+                    b.Property<string>("AlternativePhone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("AlternativePhone");
+
+                    b.Property<string>("City")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("City");
+
+                    b.Property<int>("CompanyId")
+                        .HasColumnType("int")
+                        .HasColumnName("CompanyId");
+
+                    b.Property<string>("ContactPerson")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("ContactPerson");
+
+                    b.Property<string>("Country")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("Country");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("CreatedAt")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<decimal>("CurrentBalance")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("CurrentBalance");
+
+                    b.Property<string>("Email")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)")
+                        .HasColumnName("Email");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true)
+                        .HasColumnName("IsActive");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("Name");
+
+                    b.Property<string>("NormalizedName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("NormalizedName");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("Notes");
+
+                    b.Property<decimal>("OpeningBalance")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("OpeningBalance");
+
+                    b.Property<string>("Phone")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("Phone");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion")
+                        .HasColumnName("RowVersion");
+
+                    b.Property<decimal>("TransactionBalance")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("decimal(18,2)")
+                        .HasDefaultValue(0m)
+                        .HasColumnName("TransactionBalance");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("UpdatedAt");
+
+                    b.HasKey("SupplierId");
+
+                    b.HasAlternateKey("CompanyId", "SupplierId")
+                        .HasName("AK_Suppliers_CompanyId_SupplierId");
+
+                    b.HasIndex("CompanyId")
+                        .HasDatabaseName("IX_Suppliers_CompanyId");
+
+                    b.HasIndex("Name")
+                        .HasDatabaseName("IX_Suppliers_Name");
+
+                    b.HasIndex("CompanyId", "NormalizedName")
+                        .IsUnique()
+                        .HasDatabaseName("UX_Suppliers_CompanyId_NormalizedName");
+
+                    b.ToTable("Suppliers", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_Suppliers_CurrentBalance_Consistent", "[CurrentBalance] = [OpeningBalance] + [TransactionBalance]");
+
+                            t.HasCheckConstraint("CK_Suppliers_Name_NotEmpty", "LEN(LTRIM(RTRIM([Name]))) > 0");
+
+                            t.HasCheckConstraint("CK_Suppliers_OpeningBalance_NonNegative", "[OpeningBalance] >= 0");
+
+                            t.HasCheckConstraint("CK_Suppliers_TransactionBalance_NonNegative", "[TransactionBalance] >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.SupplierAuditLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("Id");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("Action");
+
+                    b.Property<int?>("ChangedByUserId")
+                        .HasColumnType("int")
+                        .HasColumnName("ChangedByUserId");
+
+                    b.Property<string>("ChangedByUsername")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasColumnName("ChangedByUsername");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasColumnName("Details");
+
+                    b.Property<DateTime>("OccurredAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasColumnName("OccurredAtUtc")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<int>("SupplierId")
+                        .HasColumnType("int")
+                        .HasColumnName("SupplierId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SupplierId", "OccurredAtUtc")
+                        .HasDatabaseName("IX_SupplierAuditLogs_SupplierId_OccurredAtUtc");
+
+                    b.ToTable("SupplierAuditLogs", "dbo");
                 });
 
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.User", b =>
@@ -1769,6 +2812,98 @@ namespace MedicareWholesale.Wpf.Migrations
                         .HasConstraintName("FK_CompanyAuditLogs_Companies_CompanyId");
                 });
 
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.CustomerAuditLog", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_CustomerAuditLogs_Customers_CustomerId");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.GoodsReceipt", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceipts_Companies_CompanyId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_GoodsReceipts_Users_CreatedByUserId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.InventoryTransaction", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "InventoryTransactionId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceipts_InventoryTransactions_CompanyId_TransactionId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.PurchaseOrder", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PurchaseOrderId")
+                        .HasPrincipalKey("CompanyId", "PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceipts_Orders_CompanyId_PurchaseOrderId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SupplierId")
+                        .HasPrincipalKey("CompanyId", "SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceipts_Suppliers_CompanyId_SupplierId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.Warehouse", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "WarehouseId")
+                        .HasPrincipalKey("CompanyId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceipts_Warehouses_CompanyId_WarehouseId");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.GoodsReceiptLine", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceiptLines_Companies_CompanyId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.GoodsReceipt", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("CompanyId", "GoodsReceiptId")
+                        .HasPrincipalKey("CompanyId", "GoodsReceiptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceiptLines_Receipts_CompanyId_GoodsReceiptId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.PurchaseOrderLine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PurchaseOrderLineId")
+                        .HasPrincipalKey("CompanyId", "PurchaseOrderLineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceiptLines_OrderLines_CompanyId_PurchaseOrderLineId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.Batch", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "MedicineId", "BatchId")
+                        .HasPrincipalKey("CompanyId", "MedicineId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_GoodsReceiptLines_Batches_CompanyId_MedicineId_BatchId");
+                });
+
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.InventoryStock", b =>
                 {
                     b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
@@ -1906,6 +3041,110 @@ namespace MedicareWholesale.Wpf.Migrations
                         .HasConstraintName("FK_Medicines_Categories_CompanyId_CategoryId");
                 });
 
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseAuditLog", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("ChangedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PurchaseAuditLogs_Users_ChangedByUserId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PurchaseAuditLogs_Companies_CompanyId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.GoodsReceipt", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "GoodsReceiptId")
+                        .HasPrincipalKey("CompanyId", "GoodsReceiptId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PurchaseAuditLogs_Receipts_CompanyId_GoodsReceiptId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.PurchaseOrder", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "PurchaseOrderId")
+                        .HasPrincipalKey("CompanyId", "PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PurchaseAuditLogs_Orders_CompanyId_PurchaseOrderId");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseDocumentCounter", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PurchaseDocumentCounters_Companies_CompanyId");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseOrder", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("ApprovedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PurchaseOrders_Users_ApprovedByUserId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CancelledByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PurchaseOrders_Users_CancelledByUserId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PurchaseOrders_Companies_CompanyId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("FK_PurchaseOrders_Users_CreatedByUserId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.Supplier", "Supplier")
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "SupplierId")
+                        .HasPrincipalKey("CompanyId", "SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PurchaseOrders_Suppliers_CompanyId_SupplierId");
+
+                    b.Navigation("Supplier");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseOrderLine", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PurchaseOrderLines_Companies_CompanyId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.Medicine", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId", "MedicineId")
+                        .HasPrincipalKey("CompanyId", "MedicineId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PurchaseOrderLines_Medicines_CompanyId_MedicineId");
+
+                    b.HasOne("MedicareWholesale.Wpf.Models.PurchaseOrder", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("CompanyId", "PurchaseOrderId")
+                        .HasPrincipalKey("CompanyId", "PurchaseOrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_PurchaseOrderLines_Orders_CompanyId_PurchaseOrderId");
+                });
+
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.RolePermission", b =>
                 {
                     b.HasOne("MedicareWholesale.Wpf.Models.Permission", "Permission")
@@ -1925,6 +3164,26 @@ namespace MedicareWholesale.Wpf.Migrations
                     b.Navigation("Permission");
 
                     b.Navigation("Role");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.Supplier", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.Company", null)
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_Suppliers_Companies_CompanyId");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.SupplierAuditLog", b =>
+                {
+                    b.HasOne("MedicareWholesale.Wpf.Models.Supplier", null)
+                        .WithMany()
+                        .HasForeignKey("SupplierId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("FK_SupplierAuditLogs_Suppliers_SupplierId");
                 });
 
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.UserCompanyAccess", b =>
@@ -1979,6 +3238,11 @@ namespace MedicareWholesale.Wpf.Migrations
                         .HasConstraintName("FK_Warehouses_Companies_CompanyId");
                 });
 
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.GoodsReceipt", b =>
+                {
+                    b.Navigation("Lines");
+                });
+
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.InventoryTransaction", b =>
                 {
                     b.Navigation("Lines");
@@ -1987,6 +3251,11 @@ namespace MedicareWholesale.Wpf.Migrations
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.Permission", b =>
                 {
                     b.Navigation("RolePermissions");
+                });
+
+            modelBuilder.Entity("MedicareWholesale.Wpf.Models.PurchaseOrder", b =>
+                {
+                    b.Navigation("Lines");
                 });
 
             modelBuilder.Entity("MedicareWholesale.Wpf.Models.Role", b =>

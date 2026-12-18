@@ -157,6 +157,47 @@ namespace MedicareWholesale.Tests
                 entity.HasKey(x => new { x.CompanyId, x.DateKey });
                 ConfigureRowVersion(entity.Property(x => x.RowVersion));
             });
+
+            // Phase 8: isolated SQLite mappings for the new master and audit tables.
+            modelBuilder.Entity<Supplier>(entity =>
+            {
+                entity.HasKey(x => x.SupplierId);
+                entity.Property(x => x.SupplierId).ValueGeneratedOnAdd();
+                entity.Property(x => x.Name).IsRequired();
+                ConfigureRowVersion(entity.Property(x => x.RowVersion));
+                entity.HasIndex(x => new { x.CompanyId, x.NormalizedName }).IsUnique();
+                entity.HasOne<Company>()
+                    .WithMany()
+                    .HasForeignKey(x => x.CompanyId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            modelBuilder.Entity<Customer>(entity =>
+            {
+                entity.HasKey(x => x.CustomerId);
+                entity.Property(x => x.CustomerId).ValueGeneratedOnAdd();
+                entity.Property(x => x.Name).IsRequired();
+                ConfigureRowVersion(entity.Property(x => x.RowVersion));
+                entity.HasIndex(x => x.NormalizedName).IsUnique();
+            });
+
+            modelBuilder.Entity<SupplierAuditLog>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Id).ValueGeneratedOnAdd();
+                entity.Property(x => x.Action).IsRequired();
+                entity.Property(x => x.ChangedByUsername).IsRequired();
+                entity.Property(x => x.Details).IsRequired();
+            });
+
+            modelBuilder.Entity<CustomerAuditLog>(entity =>
+            {
+                entity.HasKey(x => x.Id);
+                entity.Property(x => x.Id).ValueGeneratedOnAdd();
+                entity.Property(x => x.Action).IsRequired();
+                entity.Property(x => x.ChangedByUsername).IsRequired();
+                entity.Property(x => x.Details).IsRequired();
+            });
         }
 
         private static void ConfigureRowVersion(
@@ -164,6 +205,7 @@ namespace MedicareWholesale.Tests
             => property.HasColumnType("BLOB")
                 .HasDefaultValueSql("(randomblob(8))")
                 .ValueGeneratedOnAdd()
+                .IsConcurrencyToken()
                 .IsRequired();
     }
 }
